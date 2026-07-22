@@ -549,9 +549,15 @@ def answer_query(user_query: str, top_k: int = 5, chat_history: list = None) -> 
                     "chunks_used": []
                 }
 
-        raw_data = query_faculty(parsed)
-        is_compact = parsed.get("is_list_query", False) or parsed.get("query_type") == "count"
-        chunks = format_faculty_chunks(raw_data, compact=is_compact)
+        if parsed.get("faculty_query_type") == "description":
+            chunks = query_faculty_embeddings(parsed)
+        else:
+            raw_data = query_faculty(parsed)
+            is_compact = (
+                parsed.get("is_list_query", False)
+                or parsed.get("query_type") == "count"
+            )
+            chunks = format_faculty_chunks(raw_data, compact=is_compact)
 
         # COUNT query: count directly from SQL, never let LLM count 
         if parsed.get("query_type") == "count":
