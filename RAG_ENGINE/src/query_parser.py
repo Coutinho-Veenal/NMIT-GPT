@@ -30,7 +30,8 @@ OUTPUT SCHEMA:
     "full_day_query": true | false,             ← "what's the schedule for 6A on Monday"
     "subject_schedule_query": true | false,     ← "when is DBMS for 6A?"
     "direct_field": "email"|"designation"|"department"|"experience"|"joining_date"|"google_scholar"|"orcid"|"linkedin"|null,
-    "is_class_teacher_query": false}
+    "is_class_teacher_query": false,
+    "faculty_query_type":"lookup"|"description"|null}
 
 INTENT: timetable=schedule/period/timing | subjects=who teaches what/subjects/subject codes/list who teaches subject | faculty=profiles/HOD/count | lab=room/computers/config | calendar=holidays/events/exams | general=other
 
@@ -90,6 +91,9 @@ FACULTY RULES:
 - "X designation/role/position" → intent:faculty, faculty_name:"X", direct_field:"designation"
 - "X experience/exp" → intent:faculty, faculty_name:"X", direct_field:"experience"
 - "X department/dept" → intent:faculty, faculty_name:"X", direct_field:"department"
+- faculty_query_type:
+    • "lookup" → user asks for a specific fact such as who is, email, designation, department, HOD, phone, experience.
+    • "description" → user asks "tell me about", "describe", "give details", "profile", "research interests", "specialization", or "information about" a faculty member.
 
 CALENDAR RULES:
 - Specific date→date:"YYYY-MM-DD" | month only→month:"YYYY-MM" | current year:2026
@@ -159,6 +163,8 @@ EXAMPLES:
 "who handles game theory"→{"intent":"subjects","subject":"Game Theory","class":null}
 "list faculties who take AIML" → {intent:subjects}
 "List the teacher who takes BDT"->{intent:subjects}
+"who is hod of cse"→ { "intent":"faculty", "designation":"head of department", "department":"CSE", "faculty_query_type":"lookup"}
+"tell me about hod of cse"→{"intent":"faculty", "designation":"head of department", "department":"CSE", "faculty_query_type":"description"}
 """
 def parse_query(user_query: str, chat_history: list = None) -> dict:
     
